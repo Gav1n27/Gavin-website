@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gavin's Hub</title>
+<style>
+  :root {
+    --bg: #05060f;
+    --card: rgba(20, 24, 48, 0.6);
+    --text: #eaf0ff;
+    --accent: #00e5ff;
+    --accent2: #b14dff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(ellipse at 20% 20%, #1a1040 0%, #05060f 60%);
+    color: var(--text);
+    padding: 24px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  #stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+  .nebula {
+    position: fixed;
+    width: 60vmax; height: 60vmax;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.25;
+    z-index: 0;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .n1 { background: var(--accent2); top: -20vmax; left: -10vmax; }
+  .n2 { background: var(--accent); bottom: -25vmax; right: -15vmax; animation-delay: -9s; }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(8vmax, 6vmax) scale(1.2); }
+  }
+  .wrap { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 2.4rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+  }
+  .sub { opacity: 0.7; margin-bottom: 28px; letter-spacing: 1px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    padding: 20px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.08);
+    transition: 0.2s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 28px rgba(0, 229, 255, 0.45), 0 0 60px rgba(177, 77, 255, 0.25);
+    transform: translateY(-4px);
+  }
+  .card .icon { font-size: 34px; }
+  .card h3 { margin: 10px 0 4px; }
+  .card p { margin: 0; opacity: 0.7; font-size: 14px; }
+  button {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #000;
+    border: 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.4);
+  }
+  input {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    background: rgba(10, 14, 30, 0.7);
+    color: var(--text);
+  }
+  .back { margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+  .item {
+    background: var(--card);
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .done { text-decoration: line-through; opacity: 0.5; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="nebula n1"></div>
+<div class="nebula n2"></div>
+
+<div class="wrap">
+  <div id="home">
+    <h1>Gavin's Hub</h1>
+    <div class="sub">All my creations in one place.</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="tool" class="hidden">
+    <button class="back" onclick="goHome()">Back</button>
+    <div id="toolBody"></div>
+  </div>
+</div>
+
+<script>
+// ---------- MOVING STARS ----------
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+let stars = [];
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({ length: 160 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.6 + 0.3,
+    speed: Math.random() * 0.4 + 0.05,
+    twinkle: Math.random() * Math.PI * 2
+  }));
+}
+window.addEventListener("resize", resize);
+resize();
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.y += s.speed;
+    s.twinkle += 0.03;
+    if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+    ctx.globalAlpha = 0.5 + Math.sin(s.twinkle) * 0.4;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ---------- SAVING (this is the memory) ----------
+function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+function load(key, fallback) {
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) : fallback;
+}
+
+// ---------- YOUR PROJECT LIST ----------
+// To add a new project later, add one line here and one function below.
+const projects = [
+  { id: "habits", icon: "\u2705", name: "Habit Tracker", desc: "Check off your daily habits.", render: renderHabits },
+  { id: "split", icon: "\ud83d\udcb8", name: "Budget Splitter", desc: "Split bills with friends.", render: renderSplit }
+];
+
+function buildHome() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  projects.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `<div class="icon">${p.icon}</div><h3>${p.name}</h3><p>${p.desc}</p>`;
+    div.onclick = () => openTool(p);
+    grid.appendChild(div);
+  });
+}
+function openTool(p) {
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("tool").classList.remove("hidden");
+  p.render(document.getElementById("toolBody"));
+}
+function goHome() {
+  document.getElementById("tool").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+
+// ---------- HABIT TRACKER ----------
+function renderHabits(el) {
+  let habits = load("habits", []);
+  function draw() {
+    el.innerHTML = `<h2>Habit Tracker</h2>
+      <div class="row"><input id="hname" placeholder="New habit"><button id="hadd">Add</button></div>
+      <div id="hlist"></div>`;
+    const list = el.querySelector("#hlist");
+    habits.forEach((h, i) => {
+      const d = document.createElement("div");
+      d.className = "item";
+      d.innerHTML = `<span class="${h.done ? 'done' : ''}">${h.name}</span>
+        <span><button data-t="${i}">Done</button> <button data-d="${i}">X</button></span>`;
+      list.appendChild(d);
+    });
+    el.querySelector("#hadd").onclick = () => {
+      const v = el.querySelector("#hname").value.trim();
+      if (!v) return;
+      habits.push({ name: v, done: false });
+      save("habits", habits); draw();
+    };
+    el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+      habits[b.dataset.t].done = !habits[b.dataset.t].done;
+      save("habits", habits); draw();
+    });
+    el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+      habits.splice(b.dataset.d, 1);
+      save("habits", habits); draw();
+    });
+  }
+  draw();
+}
+
+// ---------- BUDGET SPLITTER ----------
+function renderSplit(el) {
+  el.innerHTML = `<h2>Budget Splitter</h2>
+    <div class="row"><input id="total" type="number" placeholder="Total bill">
+    <input id="people" type="number" placeholder="How many people"></div>
+    <button id="calc">Split it</button>
+    <h3 id="result"></h3>`;
+  const saved = load("split", {});
+  if (saved.total) el.querySelector("#total").value = saved.total;
+  if (saved.people) el.querySelector("#people").value = saved.people;
+  el.querySelector("#calc").onclick = () => {
+    const total = parseFloat(el.querySelector("#total").value);
+    const people = parseInt(el.querySelector("#people").value);
+    if (!total || !people) return;
+    save("split", { total, people });
+    el.querySelector("#result").textContent = "Each person pays " + (total / people).toFixed(2);
+  };
+}
+
+buildHome();
+</script>
+</body>
+</html>
