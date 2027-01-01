@@ -2,386 +2,426 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gavin's Hub | Memory Core</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b16">
+  <title>Gavin's Hub</title>
 
-<style>
-:root {
-  --bg: #05060f;
-  --card: rgba(20,24,48,.78);
-  --text: #eaf0ff;
-  --muted: #929bb8;
-  --cyan: #00e5ff;
-  --purple: #b14dff;
-  --border: rgba(0,229,255,.2);
-}
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  padding:24px;
-  min-height:100vh;
-  background:radial-gradient(ellipse at 20% 10%,#1a1040,#05060f 65%);
-  color:var(--text);
-  font-family:system-ui,sans-serif;
-}
-.wrap { max-width:1000px;margin:auto; }
-header {
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;flex-wrap:wrap;
-  margin-bottom:35px;
-}
-h1 {
-  margin:0;
-  background:linear-gradient(90deg,var(--cyan),var(--purple));
-  background-clip:text;
-  -webkit-background-clip:text;
-  color:transparent;
-  letter-spacing:2px;
-}
-.subtitle { color:var(--muted);margin-top:5px; }
-.card {
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:22px;
-  margin-bottom:18px;
-  backdrop-filter:blur(12px);
-}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:16px;
-}
-input,textarea,select {
-  width:100%;
-  padding:12px;
-  border-radius:10px;
-  border:1px solid var(--border);
-  background:#0b1024;
-  color:var(--text);
-  font:inherit;
-  margin:7px 0 14px;
-}
-textarea { min-height:110px;resize:vertical; }
-button {
-  padding:11px 17px;
-  border:0;
-  border-radius:10px;
-  background:linear-gradient(90deg,var(--cyan),var(--purple));
-  color:#05060f;
-  font-weight:700;
-  cursor:pointer;
-}
-button.secondary {
-  background:#202844;color:var(--text);
-  border:1px solid var(--border);
-}
-button.danger { background:#612b42;color:white; }
-button:disabled { opacity:.5;cursor:not-allowed; }
-.hidden { display:none!important; }
-.memory {
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:15px;
-  margin:12px 0;
-  overflow-wrap:anywhere;
-}
-.memory h3 { margin:0 0 7px; }
-.memory p { white-space:pre-wrap;color:#c6cee4; }
-.meta { font-size:12px;color:var(--muted); }
-.actions { display:flex;gap:9px;flex-wrap:wrap; }
-.status { margin:12px 0;color:var(--cyan); }
-.empty { color:var(--muted);padding:20px 0; }
-@media(max-width:600px) {
-  body { padding:15px; }
-  header { align-items:flex-start; }
-}
-</style>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #080b16;
+      --panel: #11182b;
+      --text: #f1f5ff;
+      --muted: #8792ad;
+      --cyan: #58eaff;
+      --border: rgba(125, 160, 220, 0.16);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, #211641 0%, transparent 35%),
+        radial-gradient(circle at 90% 90%, #092b3a 0%, transparent 35%),
+        var(--bg);
+    }
+
+    .container {
+      width: min(1100px, 90%);
+      margin: auto;
+    }
+
+    header {
+      height: 85px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 3px;
+    }
+
+    .logo span {
+      color: var(--cyan);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      background: rgba(17, 24, 43, 0.7);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #8792ad;
+      border-radius: 50%;
+    }
+
+    .status.active {
+      color: #7df0b5;
+    }
+
+    .status.active .dot {
+      background: #53e6a0;
+      box-shadow: 0 0 10px #53e6a0;
+    }
+
+    .status.inactive {
+      color: #ffbd75;
+    }
+
+    .status.inactive .dot {
+      background: #ffbd75;
+    }
+
+    main {
+      min-height: calc(100vh - 150px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 50px 0;
+    }
+
+    .welcome {
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: var(--cyan);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 8vw, 76px);
+      letter-spacing: -4px;
+      line-height: 1.1;
+    }
+
+    h1 span {
+      color: var(--cyan);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 18px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .auth-panel {
+      width: min(380px, 100%);
+      margin-top: 42px;
+      padding: 28px;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(17, 24, 43, 0.75);
+      backdrop-filter: blur(15px);
+    }
+
+    .auth-panel h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .auth-description {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 15px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #090e1d;
+      color: white;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: var(--cyan);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #202a43;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.primary {
+      background: linear-gradient(100deg, #58eaff, #9d83ff);
+      color: #07101a;
+      border: none;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    #authMessage {
+      color: var(--cyan);
+      font-size: 12px;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .logout {
+      margin-top: 30px;
+      flex: none;
+      padding: 10px 22px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #65708e;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 500px) {
+      header {
+        height: 70px;
+      }
+
+      .logo {
+        font-size: 12px;
+        letter-spacing: 2px;
+      }
+
+      .status {
+        font-size: 10px;
+        padding: 8px 10px;
+      }
+
+      h1 {
+        letter-spacing: -2px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<div class="wrap">
+  <div class="container">
 
-<header>
-  <div>
-    <h1>GAVIN'S HUB</h1>
-    <div class="subtitle">Your personal digital universe.</div>
-  </div>
-  <div id="accountArea" class="hidden">
-    <span id="userEmail" class="meta"></span>
-    <button id="logoutBtn" class="secondary">Log out</button>
-  </div>
-</header>
-
-<section id="authSection" class="card">
-  <h2>Welcome back.</h2>
-  <p class="subtitle">Sign in to access your cloud memory.</p>
-
-  <label>Email</label>
-  <input id="email" type="email" placeholder="you@example.com">
-
-  <label>Password</label>
-  <input id="password" type="password" placeholder="Your password">
-
-  <div class="actions">
-    <button id="loginBtn">Log in</button>
-    <button id="signupBtn" class="secondary">Create account</button>
-  </div>
-  <div id="authStatus" class="status"></div>
-</section>
-
-<main id="dashboard" class="hidden">
-  <section class="grid">
-    <div class="card">
-      <div class="meta">YOUR CLOUD STORAGE</div>
-      <h2 id="memoryCount">0</h2>
-      <p class="subtitle">Saved memories</p>
-    </div>
-    <div class="card">
-      <div class="meta">SYSTEM STATUS</div>
-      <h2>Connected</h2>
-      <p class="subtitle">Gavin Memory Core</p>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Memory Core 🧠</h2>
-    <p class="subtitle">Save anything you want your hub to remember.</p>
-
-    <label>Memory title</label>
-    <input id="memoryTitle" placeholder="e.g. My project idea">
-
-    <label>Category</label>
-    <select id="memoryCategory">
-      <option value="personal">Personal</option>
-      <option value="ideas">Ideas</option>
-      <option value="projects">Projects</option>
-      <option value="college">College</option>
-      <option value="other">Other</option>
-    </select>
-
-    <label>Content</label>
-    <textarea id="memoryContent" placeholder="Write something worth remembering..."></textarea>
-
-    <button id="saveBtn">Save to Memory Core</button>
-    <div id="saveStatus" class="status"></div>
-  </section>
-
-  <section class="card">
     <header>
-      <div>
-        <h2>Your Memories</h2>
-        <div class="subtitle">Stored securely in your cloud database.</div>
+      <div class="logo">GAVIN<span>'S</span> HUB</div>
+
+      <div id="memoryStatus" class="status inactive">
+        <span class="dot"></span>
+        <span id="memoryStatusText">Checking connection...</span>
       </div>
-      <button id="refreshBtn" class="secondary">Refresh</button>
     </header>
-    <div id="memoryList"></div>
-  </section>
 
-  <section class="card">
-    <h2>Future Projects 🚀</h2>
-    <div class="grid">
-      <div>
-        <h3>🎮 Gaming</h3>
-        <p class="subtitle">Your game development projects.</p>
+    <main>
+
+      <div id="welcomeSection">
+        <div class="welcome">YOUR PERSONAL DIGITAL SPACE</div>
+
+        <h1>Welcome to<br>your <span>universe.</span></h1>
+
+        <p class="subtitle">
+          A space to create, explore, and build something meaningful.
+        </p>
       </div>
-      <div>
-        <h3>💻 Development</h3>
-        <p class="subtitle">Your coding creations.</p>
-      </div>
-      <div>
-        <h3>🎬 Content Creation</h3>
-        <p class="subtitle">Your creative workspace.</p>
-      </div>
-    </div>
-  </section>
-</main>
 
-</div>
+      <section id="authPanel" class="auth-panel hidden">
 
-<script type="module">
-import {
-  signUp,
-  signIn,
-  signOut,
-  getCurrentUser,
-  saveMemory,
-  listMemories,
-  deleteMemory
-} from "./memory.js";
+        <h2>Access your hub</h2>
 
-const $ = id => document.getElementById(id);
+        <p class="auth-description">
+          Sign in to connect to your personal workspace.
+        </p>
 
-function message(id, text) {
-  $(id).textContent = text;
-}
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+        >
 
-function showDashboard(user) {
-  $("authSection").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("accountArea").classList.remove("hidden");
-  $("userEmail").textContent = user.email;
-  loadMemories();
-}
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        >
 
-function showLogin() {
-  $("authSection").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  $("accountArea").classList.add("hidden");
-}
+        <div class="buttons">
+          <button id="loginBtn" class="primary">Log in</button>
+          <button id="signupBtn">Create account</button>
+        </div>
 
-$("loginBtn").onclick = async () => {
-  try {
-    message("authStatus","Signing in...");
-    const { error } = await signIn(
-      $("email").value.trim(),
-      $("password").value
-    );
-    if (error) throw error;
+        <div id="authMessage"></div>
 
-    const user = await getCurrentUser();
-    showDashboard(user);
-  } catch (error) {
-    message("authStatus",error.message);
-  }
-};
+      </section>
 
-$("signupBtn").onclick = async () => {
-  try {
-    message("authStatus","Creating account...");
-    const { data, error } = await signUp(
-      $("email").value.trim(),
-      $("password").value
-    );
-    if (error) throw error;
+      <button id="logoutBtn" class="logout hidden">
+        Log out
+      </button>
 
-    if (data.session) {
-      showDashboard(data.user);
-    } else {
-      message("authStatus","Account created! Check your email to confirm, then log in.");
-    }
-  } catch (error) {
-    message("authStatus",error.message);
-  }
-};
+    </main>
 
-$("logoutBtn").onclick = async () => {
-  const { error } = await signOut();
-  if (error) {
-    message("saveStatus",error.message);
-    return;
-  }
-  showLogin();
-};
+    <footer>
+      GAVIN'S HUB · BUILT WITH CURIOSITY
+    </footer>
 
-$("saveBtn").onclick = async () => {
-  try {
-    const title = $("memoryTitle").value.trim();
-    const content = $("memoryContent").value.trim();
-    const category = $("memoryCategory").value;
+  </div>
 
-    if (!title || !content) {
-      message("saveStatus","Please enter a title and content.");
-      return;
+  <script type="module">
+
+    import {
+      signUp,
+      signIn,
+      signOut,
+      getCurrentUser
+    } from "./memory.js";
+
+    const $ = id => document.getElementById(id);
+
+    function setStatus(active, message) {
+      $("memoryStatus").classList.toggle("active", active);
+      $("memoryStatus").classList.toggle("inactive", !active);
+      $("memoryStatusText").textContent = message;
     }
 
-    $("saveBtn").disabled = true;
-    message("saveStatus","Saving to cloud...");
+    function showHub(user) {
+      $("welcomeSection").classList.remove("hidden");
+      $("authPanel").classList.add("hidden");
+      $("logoutBtn").classList.remove("hidden");
 
-    const key = crypto.randomUUID();
+      setStatus(true, "Memory active");
+    }
 
-    await saveMemory("memories",key,{
-      title,
-      content,
-      category
+    function showLogin() {
+      $("welcomeSection").classList.remove("hidden");
+      $("authPanel").classList.remove("hidden");
+      $("logoutBtn").classList.add("hidden");
+
+      setStatus(false, "Memory inactive");
+    }
+
+    $("loginBtn").addEventListener("click", async () => {
+      $("authMessage").textContent = "Signing in...";
+
+      try {
+        const { error } = await signIn(
+          $("email").value.trim(),
+          $("password").value
+        );
+
+        if (error) throw error;
+
+        const user = await getCurrentUser();
+
+        if (!user) throw new Error("Could not find your account session.");
+
+        showHub(user);
+
+      } catch (error) {
+        $("authMessage").textContent = error.message;
+      }
     });
 
-    $("memoryTitle").value = "";
-    $("memoryContent").value = "";
+    $("signupBtn").addEventListener("click", async () => {
+      $("authMessage").textContent = "Creating account...";
 
-    message("saveStatus","Memory saved successfully! ✓");
-    await loadMemories();
-  } catch (error) {
-    message("saveStatus",error.message);
-  } finally {
-    $("saveBtn").disabled = false;
-  }
-};
+      try {
+        const { data, error } = await signUp(
+          $("email").value.trim(),
+          $("password").value
+        );
 
-async function loadMemories() {
-  const list = $("memoryList");
-  list.textContent = "Loading memories...";
+        if (error) throw error;
 
-  try {
-    const memories = await listMemories("memories");
-    $("memoryCount").textContent = memories.length;
-    list.replaceChildren();
-
-    if (!memories.length) {
-      list.textContent = "Your memory vault is empty. Save your first memory above!";
-      list.className = "empty";
-      return;
-    }
-
-    list.className = "";
-
-    memories.forEach(item => {
-      const card = document.createElement("article");
-      card.className = "memory";
-
-      const title = document.createElement("h3");
-      title.textContent = item.data.title || "Untitled";
-
-      const category = document.createElement("div");
-      category.className = "meta";
-      category.textContent = item.data.category || "Other";
-
-      const content = document.createElement("p");
-      content.textContent = item.data.content || "";
-
-      const date = document.createElement("div");
-      date.className = "meta";
-      date.textContent = "Updated: " +
-        new Date(item.updated_at).toLocaleString();
-
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const remove = document.createElement("button");
-      remove.className = "danger";
-      remove.textContent = "Delete";
-
-      remove.onclick = async () => {
-        if (!confirm("Delete this memory permanently?")) return;
-
-        try {
-          await deleteMemory(item.namespace,item.item_key);
-          await loadMemories();
-        } catch (error) {
-          alert(error.message);
+        if (data.session && data.user) {
+          showHub(data.user);
+        } else {
+          $("authMessage").textContent =
+            "Account created! Please confirm your email, then log in.";
         }
-      };
 
-      actions.append(remove);
-      card.append(title,category,content,date,actions);
-      list.append(card);
+      } catch (error) {
+        $("authMessage").textContent = error.message;
+      }
     });
-  } catch (error) {
-    list.textContent = "Could not load memories: " + error.message;
-  }
-}
 
-$("refreshBtn").onclick = loadMemories;
+    $("logoutBtn").addEventListener("click", async () => {
+      const { error } = await signOut();
 
-// Restore an existing login session
-try {
-  const user = await getCurrentUser();
-  if (user) showDashboard(user);
-} catch (error) {
-  console.error("Session check:",error);
-  showLogin();
-}
-</script>
+      if (error) {
+        $("authMessage").textContent = error.message;
+        return;
+      }
+
+      showLogin();
+    });
+
+    async function initialize() {
+      try {
+        const user = await getCurrentUser();
+
+        if (user) {
+          showHub(user);
+        } else {
+          showLogin();
+        }
+
+      } catch (error) {
+        console.error(error);
+        showLogin();
+        setStatus(false, "Connection unavailable");
+      }
+    }
+
+    initialize();
+
+  </script>
+
 </body>
 </html>
